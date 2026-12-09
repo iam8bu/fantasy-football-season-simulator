@@ -167,6 +167,11 @@ header h1 span { color: var(--green); }
 .roster-table td.ros-total { color: var(--green); font-weight: 700; }
 .roster-pos { color: var(--muted); font-weight: 400; font-size: 11px; }
 
+/* -- Cross-page nav link -- */
+.page-nav { text-align: center; margin-top: 16px; font-size: 12px; }
+.page-nav a { color: var(--green); text-decoration: none; font-weight: 600; }
+.page-nav a:hover { text-decoration: underline; }
+
 /* -- Responsive -- */
 @media (max-width: 640px) {
   header { padding: 28px 18px 22px; }
@@ -361,7 +366,7 @@ function escCloseRosterModal(e){
 """
 
 
-def build_html(data: dict, snapshots: dict, latest_key: str, roster_detail: dict) -> str:
+def build_html(data: dict, snapshots: dict, latest_key: str, roster_detail: dict, nav_html: str = "") -> str:
     league_name = data["league_name"]
     n_sims = data["n_sims"]
 
@@ -395,6 +400,7 @@ def build_html(data: dict, snapshots: dict, latest_key: str, roster_detail: dict
         f'<p class="subtitle">Based on {n_sims:,} simulations of the season.</p>',
         f'<p class="updated">Last updated {esc(generated)}</p>',
         "</header>",
+        nav_html,
         '<div class="snapshot-row">',
         '<label for="snapshot-select">Viewing</label>',
         f'<select id="snapshot-select" onchange="renderSnapshot(this.value)">{"".join(options)}</select>',
@@ -432,6 +438,11 @@ def main():
     ap.add_argument("--league-id", default=DEFAULT_LEAGUE_ID)
     ap.add_argument("--no-new-archive", action="store_true",
                      help="Refresh the most recent snapshot in place instead of creating a new dated one.")
+    ap.add_argument("--out", default="index.html",
+                     help="Output file, relative to the repo root. During the playoffs the front page "
+                          "is the playoff predictor, so this page is written to regular-season.html.")
+    ap.add_argument("--nav-link", default=None,
+                     help="Optional 'href|label' link shown under the header (e.g. back to the playoff page).")
     args = ap.parse_args()
 
     json_path = DATA_DIR / f"season_sim_{args.league_id}.json"
@@ -449,8 +460,12 @@ def main():
     latest_key = archive_snapshot(data, reuse_latest=args.no_new_archive)
     snapshots = load_all_snapshots()
 
-    html = build_html(data, snapshots, latest_key, roster_detail)
-    out_path = OUT_DIR / "index.html"
+    nav_html = ""
+    if args.nav_link:
+        href, label = args.nav_link.split("|", 1)
+        nav_html = f'<p class="page-nav"><a href="{esc(href)}">{esc(label)}</a></p>'
+    html = build_html(data, snapshots, latest_key, roster_detail, nav_html)
+    out_path = OUT_DIR / args.out
     with open(out_path, "w") as f:
         f.write(html)
     print(f"Saved: {out_path}")

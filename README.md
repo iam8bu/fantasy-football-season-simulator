@@ -54,6 +54,29 @@ League: 14 teams, 0.5 PPR, 0.5 PPFD
 - Defense streaming is modeled by taking the highest scorer between a team's roster and the waiver wire.
 - Every team gets equal hypothetical access to the same top streamer (no simulation of competing waiver claims)
 
+## Playoffs
+
+Once the regular season ends, the front page (`index.html`) switches to a **playoff
+predictor**: each playoff team's chance to reach the semifinals, the final, and win the
+title, plus head-to-head win odds for the current round. `src/playoffs.py` reads the real
+seeds and any finished games from Sleeper's winners bracket, so rounds already played are
+locked in and only the rest are simulated (6-team format, top-2 byes, reseeded semis).
+Team projections come from the same engine as the regular season, and calibration also
+counts playoff weeks already played.
+
+The bracket on the page is interactive: click a team to pick it to win a game and every
+team's round odds recompute in the browser (exact enumeration of the remaining bracket paths
+using the same per-week projections), with the change from the baseline shown beside each number.
+
+```
+cd src
+python3 playoffs.py && python3 build_playoff_dashboard.py
+```
+
+The regular-season dashboard is frozen at `regular-season.html` (linked from the front page).
+`build_dashboard.py` is unchanged apart from optional `--out` / `--nav-link` flags, so next
+season `python3 main.py && python3 build_dashboard.py` writes `index.html` again as before.
+
 ## Project layout
 
 - `src/sleeper_api.py` — thin client for Sleeper's public API, with local JSON caching
@@ -73,3 +96,4 @@ League: 14 teams, 0.5 PPR, 0.5 PPFD
 - `src/simulate.py` — the Monte Carlo season + playoff bracket simulator (numpy).
 - `src/main.py` — orchestrates a full run and prints/saves results.
 - `src/build_dashboard.py` — renders the static dashboard from a run's output JSON.
+- `src/playoffs.py` / `src/build_playoff_dashboard.py` — playoff bracket sim and the playoff predictor page.
