@@ -20,7 +20,7 @@ from datetime import datetime
 from html import escape as esc
 from pathlib import Path
 
-from build_dashboard import CSS, TABLE_JS, DEFAULT_LEAGUE_ID
+from build_dashboard import CSS, TABLE_JS, DEFAULT_LEAGUE_ID, THEME_HEAD_JS, THEME_BUTTON
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "output"
@@ -37,10 +37,12 @@ PLAYOFF_CSS = """
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .section-title {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--heading);
+  border-left: 3px solid var(--green); padding-left: 9px !important; line-height: 1.2;
 }
 .section-head .section-title { margin: 0; padding: 0; }
-h2.section-title.solo { max-width: 900px; margin: 26px auto 0; padding: 0 14px; }
+h2.section-title.solo { max-width: 872px; margin: 26px auto 0; }
+@media (max-width: 900px) { h2.section-title.solo { margin-left: 14px; margin-right: 14px; } }
 .pick-hint { color: var(--muted); font-size: 12px; }
 #reset-picks {
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -55,7 +57,7 @@ h2.section-title.solo { max-width: 900px; margin: 26px auto 0; padding: 0 14px; 
 }
 .br-col { display: flex; flex-direction: column; gap: 14px; justify-content: space-around; height: 100%; }
 .br-col-title {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--heading);
   text-align: center;
 }
 .game { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
@@ -73,7 +75,7 @@ button.slot:hover { background: var(--surface2); }
 .slot .pj { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
 .slot .pc { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slot.fav .pc { color: var(--green); }
-.slot.picked { border-left-color: var(--green); background: rgba(38,160,106,.14); }
+.slot.picked { border-left-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
 .slot.picked .pc { color: var(--green); }
 .slot.out { opacity: .4; }
 .slot.tbd .nm { color: var(--muted); font-weight: 500; font-style: italic; font-size: 13px; }
@@ -86,7 +88,7 @@ button.slot:hover { background: var(--surface2); }
 .bye-tag {
   display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px;
   font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--green); border: 1px solid rgba(38,160,106,.5);
+  color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 50%, transparent);
 }
 @media (max-width: 640px) {
   .bracket { grid-template-columns: 1fr; }
@@ -263,14 +265,19 @@ function sortTourn(col){
 }
 
 // ---- Score distribution chart: each team's simulated points for this week ----
-var DIST_COLORS=['#26a06a','#4f8fe0'];   // validated pair (CVD dE 18 on the dark surface)
+var DIST_COLORS=['var(--s1)','var(--s2)'];   // theme tokens; pair validated on both surfaces
 var DIST_IDX=0,DIST_SNAP=null;
 var BIN=5;   // y = share of simulations landing in each 5-point bucket
 
 function npdf(x,m,s){var z=(x-m)/s;return Math.exp(-0.5*z*z)/(s*Math.sqrt(2*Math.PI));}
 function svgEl(tag,attrs){
-  var e=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(var k in attrs)e.setAttribute(k,attrs[k]);
+  var e=document.createElementNS('http://www.w3.org/2000/svg',tag),st='';
+  for(var k in attrs){
+    // CSS variables only work through style, not SVG presentation attributes.
+    if((k==='fill'||k==='stroke')&&String(attrs[k]).indexOf('var(')===0)st+=k+':'+attrs[k]+';';
+    else e.setAttribute(k,attrs[k]);
+  }
+  if(st)e.setAttribute('style',st);
   return e;
 }
 
@@ -311,15 +318,15 @@ function drawDist(snap,m){
 
   // Grid + axes (recessive)
   for(var g=0;g<=yMax+1e-9;g+=yStep){
-    svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:'#2c352e','stroke-width':g===0?1.2:0.6}));
-    var tl=svgEl('text',{x:L-8,y:Y(g)+4,'text-anchor':'end','font-size':11,fill:'#7d8590'});tl.textContent=g+'%';svg.appendChild(tl);
+    svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:'var(--border)','stroke-width':g===0?1.2:0.6}));
+    var tl=svgEl('text',{x:L-8,y:Y(g)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'});tl.textContent=g+'%';svg.appendChild(tl);
   }
   var xStep=(hi-lo)>160?25:20;
   for(var xv=Math.ceil(lo/xStep)*xStep;xv<=hi;xv+=xStep){
-    var xt=svgEl('text',{x:X(xv),y:H-B+18,'text-anchor':'middle','font-size':11,fill:'#7d8590'});xt.textContent=xv;svg.appendChild(xt);
+    var xt=svgEl('text',{x:X(xv),y:H-B+18,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});xt.textContent=xv;svg.appendChild(xt);
   }
-  var xl=svgEl('text',{x:(L+W-R)/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'#7d8590'});xl.textContent='Points scored';svg.appendChild(xl);
-  var yl=svgEl('text',{x:12,y:(T+H-B)/2,'text-anchor':'middle','font-size':11,fill:'#7d8590',transform:'rotate(-90 12 '+((T+H-B)/2)+')'});
+  var xl=svgEl('text',{x:(L+W-R)/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});xl.textContent='Points scored';svg.appendChild(xl);
+  var yl=svgEl('text',{x:12,y:(T+H-B)/2,'text-anchor':'middle','font-size':11,fill:'var(--muted)',transform:'rotate(-90 12 '+((T+H-B)/2)+')'});
   yl.textContent='% of simulations';svg.appendChild(yl);
 
   // Curves: translucent fill + 2px line, lower-projected team drawn first.
@@ -334,8 +341,8 @@ function drawDist(snap,m){
   // Direct labels at each peak (text in ink, not series color)
   ser.forEach(function(s){
     var px=X(s.mean),py=Y(npdf(s.mean,s.mean,s.sd)*BIN*100);
-    svg.appendChild(svgEl('circle',{cx:px,cy:py,r:4,fill:s.color,stroke:'#161d19','stroke-width':2}));
-    var t=svgEl('text',{x:px,y:py-9,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#e6edf3'});
+    svg.appendChild(svgEl('circle',{cx:px,cy:py,r:4,fill:s.color,stroke:'var(--surface)','stroke-width':2}));
+    var t=svgEl('text',{x:px,y:py-9,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'var(--text)'});
     t.textContent=s.t.team;svg.appendChild(t);
   });
 
@@ -351,9 +358,9 @@ function drawDist(snap,m){
   });
 
   // Hover: crosshair + tooltip with each team's share at that score
-  var cross=svgEl('line',{y1:T,y2:H-B,stroke:'#7d8590','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
+  var cross=svgEl('line',{y1:T,y2:H-B,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
   svg.appendChild(cross);
-  var dots=ser.map(function(s){var c=svgEl('circle',{r:4,fill:s.color,stroke:'#161d19','stroke-width':2,visibility:'hidden'});svg.appendChild(c);return c;});
+  var dots=ser.map(function(s){var c=svgEl('circle',{r:4,fill:s.color,stroke:'var(--surface)','stroke-width':2,visibility:'hidden'});svg.appendChild(c);return c;});
   var hit=svgEl('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'transparent'});svg.appendChild(hit);
   var tip=document.getElementById('dist-tip');
   function move(ev){
@@ -495,8 +502,10 @@ def build_html(data: dict, snapshots: dict, latest_key: str) -> str:
         '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
         f"<title>{esc(league_name)} &mdash; Playoff Predictor</title>",
         f"<style>{CSS}{PLAYOFF_CSS}</style>",
+        THEME_HEAD_JS,
         "</head><body>",
         "<header>",
+        THEME_BUTTON,
         f"<h1>{esc(league_name)} <span>&mdash; Playoff Predictor</span></h1>",
         f'<p class="subtitle">Chance to reach each round, based on {data["n_sims"]:,} simulations '
         "of the remaining bracket.</p>",

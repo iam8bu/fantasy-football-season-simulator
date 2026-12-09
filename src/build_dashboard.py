@@ -44,6 +44,33 @@ CSS = """
   --green:     #26a06a;
   --amber:     #d29922;
   --red:       #f85149;
+  --header-grad: linear-gradient(180deg, #10241a 0%, #0c1110 100%);
+  --backdrop:  rgba(0,0,0,.6);
+  --s1:        #26a06a;   /* chart series pair, CVD-validated per theme */
+  --s2:        #4f8fe0;
+  --heading:   #7d8590;   /* section titles / table headers */
+  --th-bg:     #161d19;
+  color-scheme: dark;
+}
+/* Light theme: follows the viewer's system setting unless they've picked one with
+   the header toggle (stored in localStorage, applied as <html data-theme>). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f7f6; --surface: #ffffff; --surface2: #eef2ef; --border: #d6ddd8;
+    --text: #1c2420; --muted: #56625b; --heading: #26302b; --th-bg: #e7ede9; --gold: #9a6410; --green: #1f8a5b;
+    --amber: #9a6700; --red: #cf222e;
+    --header-grad: linear-gradient(180deg, #d3eadc 0%, #f5f7f6 100%);
+    --backdrop: rgba(0,0,0,.35); --s1: #1f8a5b; --s2: #3f7fd6;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f7f6; --surface: #ffffff; --surface2: #eef2ef; --border: #d6ddd8;
+  --text: #1c2420; --muted: #56625b; --heading: #26302b; --th-bg: #e7ede9; --gold: #9a6410; --green: #1f8a5b;
+  --amber: #9a6700; --red: #cf222e;
+  --header-grad: linear-gradient(180deg, #d3eadc 0%, #f5f7f6 100%);
+  --backdrop: rgba(0,0,0,.35); --s1: #1f8a5b; --s2: #3f7fd6;
+  color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -57,7 +84,8 @@ body {
 
 /* -- Header -- */
 header {
-  background: linear-gradient(180deg, #10241a 0%, #0c1110 100%);
+  background: var(--header-grad);
+  position: relative;
   border-bottom: 1px solid var(--border);
   padding: 36px 32px 28px;
   text-align: center;
@@ -83,7 +111,7 @@ header h1 span { color: var(--green); }
 }
 .snapshot-row label {
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--muted);
+  color: var(--heading);
 }
 #snapshot-select {
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -94,12 +122,12 @@ header h1 span { color: var(--green); }
 /* -- Standings table -- */
 .tourn-wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 8px; }
 .detail-hint { max-width: 900px; margin: 0 auto; padding: 0 14px 32px; text-align: center; color: var(--muted); font-size: 12px; }
-.tourn-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.tourn-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
 .tourn-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 620px; }
 .tourn-table th {
   cursor: pointer; padding: 9px 10px; text-align: right; font-weight: 500;
-  border-bottom: 2px solid var(--border); background: var(--surface);
-  color: var(--muted); white-space: nowrap; user-select: none;
+  border-bottom: 2px solid var(--border); background: var(--th-bg);
+  color: var(--heading); font-weight: 600; white-space: nowrap; user-select: none;
 }
 .tourn-table th:nth-child(2) { text-align: left; }
 .tourn-table th.sort-active { color: var(--text); }
@@ -126,7 +154,7 @@ header h1 span { color: var(--green); }
 
 /* -- Roster detail modal -- */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,.6);
+  position: fixed; inset: 0; background: var(--backdrop);
   display: flex; align-items: flex-start; justify-content: center;
   padding: 6vh 14px; overflow-y: auto; z-index: 100;
 }
@@ -167,6 +195,14 @@ header h1 span { color: var(--green); }
 .roster-table td.ros-total { color: var(--green); font-weight: 700; }
 .roster-pos { color: var(--muted); font-weight: 400; font-size: 11px; }
 
+/* -- Theme toggle -- */
+.theme-toggle {
+  position: absolute; top: 14px; right: 14px;
+  background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--green); }
+
 /* -- Cross-page nav link -- */
 .page-nav { text-align: center; margin-top: 16px; font-size: 12px; }
 .page-nav a { color: var(--green); text-decoration: none; font-weight: 600; }
@@ -178,6 +214,31 @@ header h1 span { color: var(--green); }
   .modal-box { padding: 14px; }
 }
 """
+
+
+# Runs in <head> before paint so a saved choice never flashes the other theme.
+THEME_HEAD_JS = """<script>
+try{var t=localStorage.getItem('ffTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+</script>"""
+
+THEME_BUTTON = """<button class="theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()"></button>
+<script>
+function effectiveTheme(){
+  var t=document.documentElement.getAttribute('data-theme');
+  if(t)return t;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+}
+function labelThemeToggle(){
+  document.getElementById('theme-toggle').textContent=effectiveTheme()==='light'?'\u263E Dark':'\u2600 Light';
+}
+function toggleTheme(){
+  var next=effectiveTheme()==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('ffTheme',next);}catch(e){}
+  labelThemeToggle();
+}
+labelThemeToggle();
+</script>"""
 
 
 def snapshot_label(current_week: int) -> str:
@@ -394,8 +455,10 @@ def build_html(data: dict, snapshots: dict, latest_key: str, roster_detail: dict
         '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
         f"<title>{esc(league_name)} &mdash; Season Projections</title>",
         f"<style>{CSS}</style>",
+        THEME_HEAD_JS,
         "</head><body>",
         "<header>",
+        THEME_BUTTON,
         f'<h1>{esc(league_name)} <span>&mdash; Playoff Odds</span></h1>',
         f'<p class="subtitle">Based on {n_sims:,} simulations of the season.</p>',
         f'<p class="updated">Last updated {esc(generated)}</p>',

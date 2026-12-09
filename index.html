@@ -12,6 +12,33 @@
   --green:     #26a06a;
   --amber:     #d29922;
   --red:       #f85149;
+  --header-grad: linear-gradient(180deg, #10241a 0%, #0c1110 100%);
+  --backdrop:  rgba(0,0,0,.6);
+  --s1:        #26a06a;   /* chart series pair, CVD-validated per theme */
+  --s2:        #4f8fe0;
+  --heading:   #7d8590;   /* section titles / table headers */
+  --th-bg:     #161d19;
+  color-scheme: dark;
+}
+/* Light theme: follows the viewer's system setting unless they've picked one with
+   the header toggle (stored in localStorage, applied as <html data-theme>). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f7f6; --surface: #ffffff; --surface2: #eef2ef; --border: #d6ddd8;
+    --text: #1c2420; --muted: #56625b; --heading: #26302b; --th-bg: #e7ede9; --gold: #9a6410; --green: #1f8a5b;
+    --amber: #9a6700; --red: #cf222e;
+    --header-grad: linear-gradient(180deg, #d3eadc 0%, #f5f7f6 100%);
+    --backdrop: rgba(0,0,0,.35); --s1: #1f8a5b; --s2: #3f7fd6;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f5f7f6; --surface: #ffffff; --surface2: #eef2ef; --border: #d6ddd8;
+  --text: #1c2420; --muted: #56625b; --heading: #26302b; --th-bg: #e7ede9; --gold: #9a6410; --green: #1f8a5b;
+  --amber: #9a6700; --red: #cf222e;
+  --header-grad: linear-gradient(180deg, #d3eadc 0%, #f5f7f6 100%);
+  --backdrop: rgba(0,0,0,.35); --s1: #1f8a5b; --s2: #3f7fd6;
+  color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -25,7 +52,8 @@ body {
 
 /* -- Header -- */
 header {
-  background: linear-gradient(180deg, #10241a 0%, #0c1110 100%);
+  background: var(--header-grad);
+  position: relative;
   border-bottom: 1px solid var(--border);
   padding: 36px 32px 28px;
   text-align: center;
@@ -51,7 +79,7 @@ header h1 span { color: var(--green); }
 }
 .snapshot-row label {
   font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--muted);
+  color: var(--heading);
 }
 #snapshot-select {
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -62,12 +90,12 @@ header h1 span { color: var(--green); }
 /* -- Standings table -- */
 .tourn-wrap { max-width: 900px; margin: 0 auto; padding: 18px 14px 8px; }
 .detail-hint { max-width: 900px; margin: 0 auto; padding: 0 14px 32px; text-align: center; color: var(--muted); font-size: 12px; }
-.tourn-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.tourn-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
 .tourn-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 620px; }
 .tourn-table th {
   cursor: pointer; padding: 9px 10px; text-align: right; font-weight: 500;
-  border-bottom: 2px solid var(--border); background: var(--surface);
-  color: var(--muted); white-space: nowrap; user-select: none;
+  border-bottom: 2px solid var(--border); background: var(--th-bg);
+  color: var(--heading); font-weight: 600; white-space: nowrap; user-select: none;
 }
 .tourn-table th:nth-child(2) { text-align: left; }
 .tourn-table th.sort-active { color: var(--text); }
@@ -94,7 +122,7 @@ header h1 span { color: var(--green); }
 
 /* -- Roster detail modal -- */
 .modal-backdrop {
-  position: fixed; inset: 0; background: rgba(0,0,0,.6);
+  position: fixed; inset: 0; background: var(--backdrop);
   display: flex; align-items: flex-start; justify-content: center;
   padding: 6vh 14px; overflow-y: auto; z-index: 100;
 }
@@ -135,6 +163,14 @@ header h1 span { color: var(--green); }
 .roster-table td.ros-total { color: var(--green); font-weight: 700; }
 .roster-pos { color: var(--muted); font-weight: 400; font-size: 11px; }
 
+/* -- Theme toggle -- */
+.theme-toggle {
+  position: absolute; top: 14px; right: 14px;
+  background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.theme-toggle:hover { color: var(--text); border-color: var(--green); }
+
 /* -- Cross-page nav link -- */
 .page-nav { text-align: center; margin-top: 16px; font-size: 12px; }
 .page-nav a { color: var(--green); text-decoration: none; font-weight: 600; }
@@ -155,10 +191,12 @@ header h1 span { color: var(--green); }
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 .section-title {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+  font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--heading);
+  border-left: 3px solid var(--green); padding-left: 9px !important; line-height: 1.2;
 }
 .section-head .section-title { margin: 0; padding: 0; }
-h2.section-title.solo { max-width: 900px; margin: 26px auto 0; padding: 0 14px; }
+h2.section-title.solo { max-width: 872px; margin: 26px auto 0; }
+@media (max-width: 900px) { h2.section-title.solo { margin-left: 14px; margin-right: 14px; } }
 .pick-hint { color: var(--muted); font-size: 12px; }
 #reset-picks {
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
@@ -173,7 +211,7 @@ h2.section-title.solo { max-width: 900px; margin: 26px auto 0; padding: 0 14px; 
 }
 .br-col { display: flex; flex-direction: column; gap: 14px; justify-content: space-around; height: 100%; }
 .br-col-title {
-  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--heading);
   text-align: center;
 }
 .game { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
@@ -191,7 +229,7 @@ button.slot:hover { background: var(--surface2); }
 .slot .pj { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
 .slot .pc { font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slot.fav .pc { color: var(--green); }
-.slot.picked { border-left-color: var(--green); background: rgba(38,160,106,.14); }
+.slot.picked { border-left-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
 .slot.picked .pc { color: var(--green); }
 .slot.out { opacity: .4; }
 .slot.tbd .nm { color: var(--muted); font-weight: 500; font-style: italic; font-size: 13px; }
@@ -204,7 +242,7 @@ button.slot:hover { background: var(--surface2); }
 .bye-tag {
   display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 4px;
   font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-  color: var(--green); border: 1px solid rgba(38,160,106,.5);
+  color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 50%, transparent);
 }
 @media (max-width: 640px) {
   .bracket { grid-template-columns: 1fr; }
@@ -234,7 +272,26 @@ button.slot:hover { background: var(--surface2); }
 .dist-tip .sw { width: 8px; height: 8px; border-radius: 2px; }
 .dist-tip .hd { color: var(--muted); margin-bottom: 2px; }
 
-</style></head><body><header><h1>David&#x27;s Yard Restoration PAC <span>&mdash; Playoff Predictor</span></h1><p class="subtitle">Chance to reach each round, based on 10,000 simulations of the remaining bracket.</p><p class="updated">Last updated Dec 09, 2026</p></header><p class="page-nav"><a href="regular-season.html">Regular season odds &rarr;</a></p><div class="snapshot-row"><label for="snapshot-select">Viewing</label><select id="snapshot-select" onchange="renderPlayoff(this.value)"><option value="2026-12-09" selected>Before Quarterfinals</option></select></div><div class="section-head"><h2 class="section-title">Bracket</h2><span class="pick-hint">Click a team to see how the odds change if they win<button id="reset-picks" onclick="resetPicks()" disabled>Reset</button></span></div><div class="bracket" id="bracket"></div><h2 class="section-title solo">Odds by round</h2><div class="tourn-wrap"><div class="tourn-scroll"><table id="tourn-table" class="tourn-table" style="min-width:460px"><thead><tr><th onclick="sortTourn(0)">Seed</th><th onclick="sortTourn(1)">Team</th><th onclick="sortTourn(2)">Semifinals</th><th onclick="sortTourn(3)">Final</th><th onclick="sortTourn(4)" class="sort-active">Champion &#8595;</th></tr></thead><tbody id="standings-body"></tbody></table></div></div><p class="detail-hint">Click a team to see its player projections for the playoff weeks.</p><div id="dist-section"><h2 class="section-title solo" id="dist-title"></h2><div class="dist-wrap"><div class="dist-card"><div class="dist-tabs" id="dist-tabs"></div><div class="dist-legend" id="dist-legend"></div><svg id="dist-svg" role="img" aria-label="Projected score distributions for this matchup"></svg><div class="dist-tip" id="dist-tip"></div></div></div></div><script>var SNAPSHOTS={"2026-12-09": {"league_name": "David's Yard Restoration PAC", "season": "2026", "n_sims": 10000, "generated_at": "2026-12-09T14:24:17.085189+00:00", "playoff_weeks": [14, 15, 16], "current_round": 1, "round_name": "Quarterfinals", "teams": [{"roster_id": 1, "seed": 1, "team": "Isaac", "record": "11-2", "pts": 1637.0, "bye": true, "semis_pct": 100.0, "final_pct": 61.1, "champ_pct": 24.0, "proj_by_week": {"14": 133.1, "15": 144.4, "16": 142.5}}, {"roster_id": 10, "seed": 2, "team": "Brendan", "record": "10-3", "pts": 1396.2, "bye": true, "semis_pct": 100.0, "final_pct": 17.4, "champ_pct": 7.8, "proj_by_week": {"14": 126.2, "15": 126.4, "16": 136.5}}, {"roster_id": 5, "seed": 3, "team": "David", "record": "9-4", "pts": 1626.4, "bye": false, "semis_pct": 83.7, "final_pct": 71.9, "champ_pct": 48.9, "proj_by_week": {"14": 142.2, "15": 158.6, "16": 157.0}}, {"roster_id": 9, "seed": 4, "team": "Nathan", "record": "9-4", "pts": 1562.3, "bye": false, "semis_pct": 56.8, "final_pct": 29.8, "champ_pct": 13.6, "proj_by_week": {"14": 130.8, "15": 144.2, "16": 146.4}}, {"roster_id": 14, "seed": 5, "team": "Asher", "record": "8-5", "pts": 1535.8, "bye": false, "semis_pct": 43.2, "final_pct": 16.5, "champ_pct": 4.9, "proj_by_week": {"14": 124.7, "15": 130.3, "16": 133.4}}, {"roster_id": 12, "seed": 6, "team": "Matt", "record": "8-5", "pts": 1285.3, "bye": false, "semis_pct": 16.3, "final_pct": 3.3, "champ_pct": 0.8, "proj_by_week": {"14": 109.6, "15": 116.4, "16": 113.2}}], "matchups": [{"round": 1, "week": 14, "teams": [5, 12], "winner": null, "proj": [142.2, 109.6], "win_pct": 83.3}, {"round": 1, "week": 14, "teams": [9, 14], "winner": null, "proj": [130.8, 124.7], "win_pct": 56.9}], "model": {"1": {"14": [133.11, 21.27], "15": [144.41, 21.27], "16": [142.52, 21.3]}, "10": {"14": [126.17, 20.91], "15": [126.44, 21.26], "16": [136.51, 20.95]}, "5": {"14": [142.18, 20.72], "15": [158.6, 20.98], "16": [156.96, 20.91]}, "9": {"14": [130.84, 23.76], "15": [144.21, 23.21], "16": [146.41, 22.68]}, "14": {"14": [124.66, 26.15], "15": [130.35, 26.91], "16": [133.37, 26.91]}, "12": {"14": [109.63, 26.54], "15": [116.4, 26.54], "16": [113.15, 26.2]}}, "bracket": {"r1": [[9, 14, null], [12, 5, null]], "r2": [], "final": null}, "date": "2026-12-09", "label": "Before Quarterfinals"}};var ROSTER_DETAIL={"weeks": [14, 15, 16], "teams": {"1": {"team": "Isaac", "players": [{"name": "Josh Allen", "pos": "QB", "nfl_team": "BUF", "weekly": {"14": 20.6, "15": 22.8, "16": 23.0}, "ros_total": 66.4, "started_weeks": [14, 15, 16]}, {"name": "Christian McCaffrey", "pos": "RB", "nfl_team": "SF", "weekly": {"14": 21.5, "15": 24.2, "16": 21.9}, "ros_total": 67.6, "started_weeks": [14, 15, 16]}, {"name": "Jaylen Warren", "pos": "RB", "nfl_team": "PIT", "weekly": {"14": 14.2, "15": 15.0, "16": 17.6}, "ros_total": 46.8, "started_weeks": [14, 16]}, {"name": "Javonte Williams", "pos": "RB", "nfl_team": "DAL", "weekly": {"14": null, "15": 15.8, "16": 18.6}, "ros_total": 34.4, "started_weeks": [15, 16]}, {"name": "Emmett Johnson", "pos": "RB", "nfl_team": "KC", "weekly": {"14": 8.5, "15": 8.1, "16": 7.9}, "ros_total": 24.5, "started_weeks": []}, {"name": "Amon-Ra St. Brown", "pos": "WR", "nfl_team": "DET", "weekly": {"14": 21.4, "15": 19.0, "16": 20.7}, "ros_total": 61.1, "started_weeks": [14, 15, 16]}, {"name": "Christian Watson", "pos": "WR", "nfl_team": "GB", "weekly": {"14": 17.8, "15": 20.8, "16": 19.4}, "ros_total": 58.0, "started_weeks": [14, 15, 16]}, {"name": "Garrett Wilson", "pos": "WR", "nfl_team": "NYJ", "weekly": {"14": 14.7, "15": 17.2, "16": 16.2}, "ros_total": 48.1, "started_weeks": [14, 15]}, {"name": "Jalen Coker", "pos": "WR", "nfl_team": "CAR", "weekly": {"14": 13.7, "15": 14.5, "16": 14.1}, "ros_total": 42.3, "started_weeks": []}, {"name": "Josh Downs", "pos": "WR", "nfl_team": "KC", "weekly": {"14": 10.4, "15": 9.9, "16": 9.6}, "ros_total": 29.9, "started_weeks": []}, {"name": "Makai Lemon", "pos": "WR", "nfl_team": "PHI", "weekly": {"14": 7.4, "15": 5.9, "16": 7.6}, "ros_total": 20.9, "started_weeks": []}, {"name": "De'Zhaun Stribling", "pos": "WR", "nfl_team": "SF", "weekly": {"14": null, "15": null, "16": 3.4}, "ros_total": 3.4, "started_weeks": []}, {"name": "Chig Okonkwo", "pos": "TE", "nfl_team": "WAS", "weekly": {"14": 9.3, "15": 9.2, "16": 8.8}, "ros_total": 27.3, "started_weeks": [14, 15, 16]}]}, "10": {"team": "Brendan", "players": [{"name": "Trevor Lawrence", "pos": "QB", "nfl_team": "JAX", "weekly": {"14": 17.8, "15": 18.2, "16": 22.6}, "ros_total": 58.6, "started_weeks": [14, 15, 16]}, {"name": "Rhamondre Stevenson", "pos": "RB", "nfl_team": "NE", "weekly": {"14": 17.7, "15": 15.2, "16": 18.1}, "ros_total": 51.0, "started_weeks": [14, 15, 16]}, {"name": "Breece Hall", "pos": "RB", "nfl_team": "NYJ", "weekly": {"14": 13.4, "15": 14.4, "16": 14.5}, "ros_total": 42.3, "started_weeks": [14, 15]}, {"name": "Chase Brown", "pos": "RB", "nfl_team": "CIN", "weekly": {"14": 10.7, "15": 13.9, "16": 14.9}, "ros_total": 39.5, "started_weeks": [16]}, {"name": "Jordan Mason", "pos": "RB", "nfl_team": "MIN", "weekly": {"14": 11.9, "15": 11.8, "16": 11.2}, "ros_total": 34.9, "started_weeks": [14]}, {"name": "RJ Harvey", "pos": "RB", "nfl_team": "DEN", "weekly": {"14": 10.0, "15": 10.9, "16": 9.5}, "ros_total": 30.4, "started_weeks": []}, {"name": "Ja'Marr Chase", "pos": "WR", "nfl_team": "CIN", "weekly": {"14": 18.3, "15": 18.4, "16": 21.2}, "ros_total": 57.9, "started_weeks": [14, 15, 16]}, {"name": "Nico Collins", "pos": "WR", "nfl_team": "HOU", "weekly": {"14": 16.2, "15": 16.5, "16": 16.2}, "ros_total": 48.9, "started_weeks": [14, 15, 16]}, {"name": "Davante Adams", "pos": "WR", "nfl_team": "LAR", "weekly": {"14": null, "15": 18.1, "16": 17.8}, "ros_total": 35.9, "started_weeks": [15, 16]}, {"name": "Jakobi Meyers", "pos": "WR", "nfl_team": "JAX", "weekly": {"14": 8.8, "15": 9.2, "16": 10.3}, "ros_total": 28.3, "started_weeks": []}, {"name": "Ryan Flournoy", "pos": "WR", "nfl_team": "DAL", "weekly": {"14": null, "15": 7.9, "16": 8.3}, "ros_total": 16.2, "started_weeks": []}, {"name": "Travis Kelce", "pos": "TE", "nfl_team": "KC", "weekly": {"14": 13.7, "15": 13.0, "16": 12.7}, "ros_total": 39.4, "started_weeks": [14, 15, 16]}, {"name": "Dallas Goedert", "pos": "TE", "nfl_team": "PHI", "weekly": {"14": null, "15": 8.1, "16": 9.0}, "ros_total": 17.1, "started_weeks": []}]}, "5": {"team": "David", "players": [{"name": "Joe Burrow", "pos": "QB", "nfl_team": "CIN", "weekly": {"14": 18.8, "15": 20.6, "16": 25.3}, "ros_total": 64.7, "started_weeks": [14, 15, 16]}, {"name": "Bryce Young", "pos": "QB", "nfl_team": "CAR", "weekly": {"14": 18.3, "15": 18.1, "16": 17.4}, "ros_total": 53.8, "started_weeks": []}, {"name": "Bucky Irving", "pos": "RB", "nfl_team": "TB", "weekly": {"14": 22.4, "15": 27.1, "16": 25.1}, "ros_total": 74.6, "started_weeks": [14, 15, 16]}, {"name": "Chuba Hubbard", "pos": "RB", "nfl_team": "CAR", "weekly": {"14": 22.6, "15": 22.1, "16": 18.5}, "ros_total": 63.2, "started_weeks": [14, 15, 16]}, {"name": "Ollie Gordon II", "pos": "RB", "nfl_team": "MIA", "weekly": {"14": 11.7, "15": 11.3, "16": 14.1}, "ros_total": 37.1, "started_weeks": []}, {"name": "Jeremiyah Love", "pos": "RB", "nfl_team": "ARI", "weekly": {"14": null, "15": 10.3, "16": 11.5}, "ros_total": 21.8, "started_weeks": []}, {"name": "Jaxon Smith-Njigba", "pos": "WR", "nfl_team": "SEA", "weekly": {"14": 23.7, "15": 26.7, "16": 25.6}, "ros_total": 76.0, "started_weeks": [14, 15, 16]}, {"name": "Matthew Golden", "pos": "WR", "nfl_team": "GB", "weekly": {"14": 17.1, "15": 20.8, "16": 19.0}, "ros_total": 56.9, "started_weeks": [14, 15, 16]}, {"name": "Carnell Tate", "pos": "WR", "nfl_team": "TEN", "weekly": {"14": 16.2, "15": 17.2, "16": 17.5}, "ros_total": 50.9, "started_weeks": [14]}, {"name": "CeeDee Lamb", "pos": "WR", "nfl_team": "DAL", "weekly": {"14": null, "15": 19.6, "16": 20.9}, "ros_total": 40.5, "started_weeks": [15, 16]}, {"name": "Stefon Diggs", "pos": "WR", "nfl_team": "WAS", "weekly": {"14": 12.5, "15": 13.0, "16": 12.4}, "ros_total": 37.9, "started_weeks": []}, {"name": "Hunter Henry", "pos": "TE", "nfl_team": "NE", "weekly": {"14": 7.8, "15": 7.7, "16": 8.7}, "ros_total": 24.2, "started_weeks": [14, 15]}, {"name": "Colston Loveland", "pos": "TE", "nfl_team": "CHI", "weekly": {"14": null, "15": null, "16": 10.6}, "ros_total": 10.6, "started_weeks": [16]}]}, "9": {"team": "Nathan", "players": [{"name": "Brock Purdy", "pos": "QB", "nfl_team": "SF", "weekly": {"14": 19.5, "15": 22.2, "16": 20.2}, "ros_total": 61.9, "started_weeks": [14, 15, 16]}, {"name": "Bijan Robinson", "pos": "RB", "nfl_team": "ATL", "weekly": {"14": 23.5, "15": 21.4, "16": 22.2}, "ros_total": 67.1, "started_weeks": [14, 15, 16]}, {"name": "Jonathan Taylor", "pos": "RB", "nfl_team": "IND", "weekly": {"14": 19.9, "15": 21.2, "16": 20.9}, "ros_total": 62.0, "started_weeks": [14, 15, 16]}, {"name": "Bhayshul Tuten", "pos": "RB", "nfl_team": "JAX", "weekly": {"14": 12.8, "15": 15.5, "16": 17.5}, "ros_total": 45.8, "started_weeks": [15, 16]}, {"name": "Kaelon Black", "pos": "RB", "nfl_team": "SF", "weekly": {"14": 5.2, "15": 6.3, "16": 5.3}, "ros_total": 16.8, "started_weeks": []}, {"name": "Zonovan Knight", "pos": "RB", "nfl_team": "ARI", "weekly": {"14": null, "15": 2.5, "16": 2.6}, "ros_total": 5.1, "started_weeks": []}, {"name": "Justin Jefferson", "pos": "WR", "nfl_team": "MIN", "weekly": {"14": 19.1, "15": 19.2, "16": 20.6}, "ros_total": 58.9, "started_weeks": [14, 15, 16]}, {"name": "Mike Evans", "pos": "WR", "nfl_team": "SF", "weekly": {"14": 16.1, "15": 17.3, "16": 16.4}, "ros_total": 49.8, "started_weeks": [14, 15]}, {"name": "Malik Nabers", "pos": "WR", "nfl_team": "NYG", "weekly": {"14": 13.6, "15": 15.2, "16": 17.0}, "ros_total": 45.8, "started_weeks": [14, 16]}, {"name": "Chris Olave", "pos": "WR", "nfl_team": "NO", "weekly": {"14": 13.5, "15": 14.5, "16": 16.7}, "ros_total": 44.7, "started_weeks": []}, {"name": "Omar Cooper Jr.", "pos": "WR", "nfl_team": "NYJ", "weekly": {"14": 9.8, "15": 11.9, "16": 11.3}, "ros_total": 33.0, "started_weeks": []}, {"name": "Chris Godwin Jr.", "pos": "WR", "nfl_team": "TB", "weekly": {"14": 7.2, "15": 7.1, "16": 7.0}, "ros_total": 21.3, "started_weeks": []}, {"name": "Trey McBride", "pos": "TE", "nfl_team": "ARI", "weekly": {"14": null, "15": 16.7, "16": 16.8}, "ros_total": 33.5, "started_weeks": [15, 16]}]}, "14": {"team": "Asher", "players": [{"name": "Jayden Daniels", "pos": "QB", "nfl_team": "WAS", "weekly": {"14": 17.9, "15": 21.1, "16": 18.7}, "ros_total": 57.7, "started_weeks": [14, 15, 16]}, {"name": "Matthew Stafford", "pos": "QB", "nfl_team": "LAR", "weekly": {"14": 13.1, "15": 17.9, "16": 12.4}, "ros_total": 43.4, "started_weeks": []}, {"name": "Jahmyr Gibbs", "pos": "RB", "nfl_team": "DET", "weekly": {"14": 30.6, "15": 27.2, "16": 32.1}, "ros_total": 89.9, "started_weeks": [14, 15, 16]}, {"name": "Aaron Jones Sr.", "pos": "RB", "nfl_team": "MIN", "weekly": {"14": 12.3, "15": 12.1, "16": 11.9}, "ros_total": 36.3, "started_weeks": [14]}, {"name": "Cam Skattebo", "pos": "RB", "nfl_team": "NYG", "weekly": {"14": 9.8, "15": 13.5, "16": 12.8}, "ros_total": 36.1, "started_weeks": [15, 16]}, {"name": "Tyler Allgeier", "pos": "RB", "nfl_team": "ARI", "weekly": {"14": null, "15": 9.8, "16": 10.1}, "ros_total": 19.9, "started_weeks": []}, {"name": "Zay Flowers", "pos": "WR", "nfl_team": "BAL", "weekly": {"14": 17.9, "15": 18.0, "16": 17.7}, "ros_total": 53.6, "started_weeks": [14, 15, 16]}, {"name": "Jameson Williams", "pos": "WR", "nfl_team": "DET", "weekly": {"14": 14.4, "15": 12.8, "16": 13.9}, "ros_total": 41.1, "started_weeks": [14, 15, 16]}, {"name": "Tre Tucker", "pos": "WR", "nfl_team": "LV", "weekly": {"14": 10.4, "15": 9.8, "16": 11.2}, "ros_total": 31.4, "started_weeks": [14]}, {"name": "George Pickens", "pos": "WR", "nfl_team": "DAL", "weekly": {"14": null, "15": 14.9, "16": 15.8}, "ros_total": 30.7, "started_weeks": [15, 16]}, {"name": "Jalen Nailor", "pos": "WR", "nfl_team": "LV", "weekly": {"14": 3.7, "15": 3.3, "16": 3.9}, "ros_total": 10.9, "started_weeks": []}, {"name": "Brenton Strange", "pos": "TE", "nfl_team": "JAX", "weekly": {"14": 9.2, "15": 9.7, "16": 10.8}, "ros_total": 29.7, "started_weeks": [14, 15, 16]}, {"name": "Kyle Pitts Sr.", "pos": "TE", "nfl_team": "ATL", "weekly": {"14": 7.6, "15": 8.7, "16": 8.9}, "ros_total": 25.2, "started_weeks": []}]}, "12": {"team": "Matt", "players": [{"name": "Jalen Milroe", "pos": "QB", "nfl_team": "SEA", "weekly": {"14": null, "15": null, "16": null}, "ros_total": 0, "started_weeks": []}, {"name": "Jonah Coleman", "pos": "RB", "nfl_team": "DEN", "weekly": {"14": 17.2, "15": 18.5, "16": 16.4}, "ros_total": 52.1, "started_weeks": [14, 15, 16]}, {"name": "Quinshon Judkins", "pos": "RB", "nfl_team": "CLE", "weekly": {"14": 14.5, "15": 13.8, "16": 11.7}, "ros_total": 40.0, "started_weeks": [14, 15, 16]}, {"name": "Jacory Croskey-Merritt", "pos": "RB", "nfl_team": "WAS", "weekly": {"14": 11.8, "15": 13.0, "16": 10.8}, "ros_total": 35.6, "started_weeks": [14, 15, 16]}, {"name": "Justice Hill", "pos": "RB", "nfl_team": "BAL", "weekly": {"14": 6.3, "15": 8.5, "16": 8.8}, "ros_total": 23.6, "started_weeks": []}, {"name": "Jonathon Brooks", "pos": "RB", "nfl_team": "CAR", "weekly": {"14": 7.6, "15": 7.6, "16": 6.3}, "ros_total": 21.5, "started_weeks": []}, {"name": "Malachi Fields", "pos": "WR", "nfl_team": "NYG", "weekly": {"14": 8.0, "15": 8.9, "16": 9.9}, "ros_total": 26.8, "started_weeks": [14, 15, 16]}, {"name": "Keenan Allen", "pos": "WR", "nfl_team": "SF", "weekly": {"14": 8.6, "15": 7.8, "16": 7.0}, "ros_total": 23.4, "started_weeks": [14, 15]}, {"name": "Xavier Hutchinson", "pos": "WR", "nfl_team": "HOU", "weekly": {"14": 7.6, "15": 6.0, "16": 6.1}, "ros_total": 19.7, "started_weeks": []}, {"name": "Jerry Jeudy", "pos": "WR", "nfl_team": "CLE", "weekly": {"14": 4.3, "15": 4.4, "16": 5.0}, "ros_total": 13.7, "started_weeks": []}, {"name": "Antonio Williams", "pos": "WR", "nfl_team": "WAS", "weekly": {"14": null, "15": null, "16": 8.7}, "ros_total": 8.7, "started_weeks": [16]}, {"name": "Brock Bowers", "pos": "TE", "nfl_team": "LV", "weekly": {"14": 20.6, "15": 19.4, "16": 23.1}, "ros_total": 63.1, "started_weeks": [14, 15, 16]}, {"name": "Darren Waller", "pos": "TE", "nfl_team": "CAR", "weekly": {"14": 9.1, "15": 9.6, "16": 9.4}, "ros_total": 28.1, "started_weeks": []}]}}};var LATEST_KEY='2026-12-09';var PLAYOFF_TEAMS=0,LAST_PLACE_COL=-1;var _tDir=-1,_tCol=4;
+</style><script>
+try{var t=localStorage.getItem('ffTheme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+</script></head><body><header><button class="theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()"></button>
+<script>
+function effectiveTheme(){
+  var t=document.documentElement.getAttribute('data-theme');
+  if(t)return t;
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+}
+function labelThemeToggle(){
+  document.getElementById('theme-toggle').textContent=effectiveTheme()==='light'?'☾ Dark':'☀ Light';
+}
+function toggleTheme(){
+  var next=effectiveTheme()==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('ffTheme',next);}catch(e){}
+  labelThemeToggle();
+}
+labelThemeToggle();
+</script><h1>David&#x27;s Yard Restoration PAC <span>&mdash; Playoff Predictor</span></h1><p class="subtitle">Chance to reach each round, based on 10,000 simulations of the remaining bracket.</p><p class="updated">Last updated Dec 09, 2026</p></header><p class="page-nav"><a href="regular-season.html">Regular season odds &rarr;</a></p><div class="snapshot-row"><label for="snapshot-select">Viewing</label><select id="snapshot-select" onchange="renderPlayoff(this.value)"><option value="2026-12-09" selected>Before Quarterfinals</option></select></div><div class="section-head"><h2 class="section-title">Bracket</h2><span class="pick-hint">Click a team to see how the odds change if they win<button id="reset-picks" onclick="resetPicks()" disabled>Reset</button></span></div><div class="bracket" id="bracket"></div><h2 class="section-title solo">Odds by round</h2><div class="tourn-wrap"><div class="tourn-scroll"><table id="tourn-table" class="tourn-table" style="min-width:460px"><thead><tr><th onclick="sortTourn(0)">Seed</th><th onclick="sortTourn(1)">Team</th><th onclick="sortTourn(2)">Semifinals</th><th onclick="sortTourn(3)">Final</th><th onclick="sortTourn(4)" class="sort-active">Champion &#8595;</th></tr></thead><tbody id="standings-body"></tbody></table></div></div><p class="detail-hint">Click a team to see its player projections for the playoff weeks.</p><div id="dist-section"><h2 class="section-title solo" id="dist-title"></h2><div class="dist-wrap"><div class="dist-card"><div class="dist-tabs" id="dist-tabs"></div><div class="dist-legend" id="dist-legend"></div><svg id="dist-svg" role="img" aria-label="Projected score distributions for this matchup"></svg><div class="dist-tip" id="dist-tip"></div></div></div></div><script>var SNAPSHOTS={"2026-12-09": {"league_name": "David's Yard Restoration PAC", "season": "2026", "n_sims": 10000, "generated_at": "2026-12-09T14:24:17.085189+00:00", "playoff_weeks": [14, 15, 16], "current_round": 1, "round_name": "Quarterfinals", "teams": [{"roster_id": 1, "seed": 1, "team": "Isaac", "record": "11-2", "pts": 1637.0, "bye": true, "semis_pct": 100.0, "final_pct": 61.1, "champ_pct": 24.0, "proj_by_week": {"14": 133.1, "15": 144.4, "16": 142.5}}, {"roster_id": 10, "seed": 2, "team": "Brendan", "record": "10-3", "pts": 1396.2, "bye": true, "semis_pct": 100.0, "final_pct": 17.4, "champ_pct": 7.8, "proj_by_week": {"14": 126.2, "15": 126.4, "16": 136.5}}, {"roster_id": 5, "seed": 3, "team": "David", "record": "9-4", "pts": 1626.4, "bye": false, "semis_pct": 83.7, "final_pct": 71.9, "champ_pct": 48.9, "proj_by_week": {"14": 142.2, "15": 158.6, "16": 157.0}}, {"roster_id": 9, "seed": 4, "team": "Nathan", "record": "9-4", "pts": 1562.3, "bye": false, "semis_pct": 56.8, "final_pct": 29.8, "champ_pct": 13.6, "proj_by_week": {"14": 130.8, "15": 144.2, "16": 146.4}}, {"roster_id": 14, "seed": 5, "team": "Asher", "record": "8-5", "pts": 1535.8, "bye": false, "semis_pct": 43.2, "final_pct": 16.5, "champ_pct": 4.9, "proj_by_week": {"14": 124.7, "15": 130.3, "16": 133.4}}, {"roster_id": 12, "seed": 6, "team": "Matt", "record": "8-5", "pts": 1285.3, "bye": false, "semis_pct": 16.3, "final_pct": 3.3, "champ_pct": 0.8, "proj_by_week": {"14": 109.6, "15": 116.4, "16": 113.2}}], "matchups": [{"round": 1, "week": 14, "teams": [5, 12], "winner": null, "proj": [142.2, 109.6], "win_pct": 83.3}, {"round": 1, "week": 14, "teams": [9, 14], "winner": null, "proj": [130.8, 124.7], "win_pct": 56.9}], "model": {"1": {"14": [133.11, 21.27], "15": [144.41, 21.27], "16": [142.52, 21.3]}, "10": {"14": [126.17, 20.91], "15": [126.44, 21.26], "16": [136.51, 20.95]}, "5": {"14": [142.18, 20.72], "15": [158.6, 20.98], "16": [156.96, 20.91]}, "9": {"14": [130.84, 23.76], "15": [144.21, 23.21], "16": [146.41, 22.68]}, "14": {"14": [124.66, 26.15], "15": [130.35, 26.91], "16": [133.37, 26.91]}, "12": {"14": [109.63, 26.54], "15": [116.4, 26.54], "16": [113.15, 26.2]}}, "bracket": {"r1": [[9, 14, null], [12, 5, null]], "r2": [], "final": null}, "date": "2026-12-09", "label": "Before Quarterfinals"}};var ROSTER_DETAIL={"weeks": [14, 15, 16], "teams": {"1": {"team": "Isaac", "players": [{"name": "Josh Allen", "pos": "QB", "nfl_team": "BUF", "weekly": {"14": 20.6, "15": 22.8, "16": 23.0}, "ros_total": 66.4, "started_weeks": [14, 15, 16]}, {"name": "Christian McCaffrey", "pos": "RB", "nfl_team": "SF", "weekly": {"14": 21.5, "15": 24.2, "16": 21.9}, "ros_total": 67.6, "started_weeks": [14, 15, 16]}, {"name": "Jaylen Warren", "pos": "RB", "nfl_team": "PIT", "weekly": {"14": 14.2, "15": 15.0, "16": 17.6}, "ros_total": 46.8, "started_weeks": [14, 16]}, {"name": "Javonte Williams", "pos": "RB", "nfl_team": "DAL", "weekly": {"14": null, "15": 15.8, "16": 18.6}, "ros_total": 34.4, "started_weeks": [15, 16]}, {"name": "Emmett Johnson", "pos": "RB", "nfl_team": "KC", "weekly": {"14": 8.5, "15": 8.1, "16": 7.9}, "ros_total": 24.5, "started_weeks": []}, {"name": "Amon-Ra St. Brown", "pos": "WR", "nfl_team": "DET", "weekly": {"14": 21.4, "15": 19.0, "16": 20.7}, "ros_total": 61.1, "started_weeks": [14, 15, 16]}, {"name": "Christian Watson", "pos": "WR", "nfl_team": "GB", "weekly": {"14": 17.8, "15": 20.8, "16": 19.4}, "ros_total": 58.0, "started_weeks": [14, 15, 16]}, {"name": "Garrett Wilson", "pos": "WR", "nfl_team": "NYJ", "weekly": {"14": 14.7, "15": 17.2, "16": 16.2}, "ros_total": 48.1, "started_weeks": [14, 15]}, {"name": "Jalen Coker", "pos": "WR", "nfl_team": "CAR", "weekly": {"14": 13.7, "15": 14.5, "16": 14.1}, "ros_total": 42.3, "started_weeks": []}, {"name": "Josh Downs", "pos": "WR", "nfl_team": "KC", "weekly": {"14": 10.4, "15": 9.9, "16": 9.6}, "ros_total": 29.9, "started_weeks": []}, {"name": "Makai Lemon", "pos": "WR", "nfl_team": "PHI", "weekly": {"14": 7.4, "15": 5.9, "16": 7.6}, "ros_total": 20.9, "started_weeks": []}, {"name": "De'Zhaun Stribling", "pos": "WR", "nfl_team": "SF", "weekly": {"14": null, "15": null, "16": 3.4}, "ros_total": 3.4, "started_weeks": []}, {"name": "Chig Okonkwo", "pos": "TE", "nfl_team": "WAS", "weekly": {"14": 9.3, "15": 9.2, "16": 8.8}, "ros_total": 27.3, "started_weeks": [14, 15, 16]}]}, "10": {"team": "Brendan", "players": [{"name": "Trevor Lawrence", "pos": "QB", "nfl_team": "JAX", "weekly": {"14": 17.8, "15": 18.2, "16": 22.6}, "ros_total": 58.6, "started_weeks": [14, 15, 16]}, {"name": "Rhamondre Stevenson", "pos": "RB", "nfl_team": "NE", "weekly": {"14": 17.7, "15": 15.2, "16": 18.1}, "ros_total": 51.0, "started_weeks": [14, 15, 16]}, {"name": "Breece Hall", "pos": "RB", "nfl_team": "NYJ", "weekly": {"14": 13.4, "15": 14.4, "16": 14.5}, "ros_total": 42.3, "started_weeks": [14, 15]}, {"name": "Chase Brown", "pos": "RB", "nfl_team": "CIN", "weekly": {"14": 10.7, "15": 13.9, "16": 14.9}, "ros_total": 39.5, "started_weeks": [16]}, {"name": "Jordan Mason", "pos": "RB", "nfl_team": "MIN", "weekly": {"14": 11.9, "15": 11.8, "16": 11.2}, "ros_total": 34.9, "started_weeks": [14]}, {"name": "RJ Harvey", "pos": "RB", "nfl_team": "DEN", "weekly": {"14": 10.0, "15": 10.9, "16": 9.5}, "ros_total": 30.4, "started_weeks": []}, {"name": "Ja'Marr Chase", "pos": "WR", "nfl_team": "CIN", "weekly": {"14": 18.3, "15": 18.4, "16": 21.2}, "ros_total": 57.9, "started_weeks": [14, 15, 16]}, {"name": "Nico Collins", "pos": "WR", "nfl_team": "HOU", "weekly": {"14": 16.2, "15": 16.5, "16": 16.2}, "ros_total": 48.9, "started_weeks": [14, 15, 16]}, {"name": "Davante Adams", "pos": "WR", "nfl_team": "LAR", "weekly": {"14": null, "15": 18.1, "16": 17.8}, "ros_total": 35.9, "started_weeks": [15, 16]}, {"name": "Jakobi Meyers", "pos": "WR", "nfl_team": "JAX", "weekly": {"14": 8.8, "15": 9.2, "16": 10.3}, "ros_total": 28.3, "started_weeks": []}, {"name": "Ryan Flournoy", "pos": "WR", "nfl_team": "DAL", "weekly": {"14": null, "15": 7.9, "16": 8.3}, "ros_total": 16.2, "started_weeks": []}, {"name": "Travis Kelce", "pos": "TE", "nfl_team": "KC", "weekly": {"14": 13.7, "15": 13.0, "16": 12.7}, "ros_total": 39.4, "started_weeks": [14, 15, 16]}, {"name": "Dallas Goedert", "pos": "TE", "nfl_team": "PHI", "weekly": {"14": null, "15": 8.1, "16": 9.0}, "ros_total": 17.1, "started_weeks": []}]}, "5": {"team": "David", "players": [{"name": "Joe Burrow", "pos": "QB", "nfl_team": "CIN", "weekly": {"14": 18.8, "15": 20.6, "16": 25.3}, "ros_total": 64.7, "started_weeks": [14, 15, 16]}, {"name": "Bryce Young", "pos": "QB", "nfl_team": "CAR", "weekly": {"14": 18.3, "15": 18.1, "16": 17.4}, "ros_total": 53.8, "started_weeks": []}, {"name": "Bucky Irving", "pos": "RB", "nfl_team": "TB", "weekly": {"14": 22.4, "15": 27.1, "16": 25.1}, "ros_total": 74.6, "started_weeks": [14, 15, 16]}, {"name": "Chuba Hubbard", "pos": "RB", "nfl_team": "CAR", "weekly": {"14": 22.6, "15": 22.1, "16": 18.5}, "ros_total": 63.2, "started_weeks": [14, 15, 16]}, {"name": "Ollie Gordon II", "pos": "RB", "nfl_team": "MIA", "weekly": {"14": 11.7, "15": 11.3, "16": 14.1}, "ros_total": 37.1, "started_weeks": []}, {"name": "Jeremiyah Love", "pos": "RB", "nfl_team": "ARI", "weekly": {"14": null, "15": 10.3, "16": 11.5}, "ros_total": 21.8, "started_weeks": []}, {"name": "Jaxon Smith-Njigba", "pos": "WR", "nfl_team": "SEA", "weekly": {"14": 23.7, "15": 26.7, "16": 25.6}, "ros_total": 76.0, "started_weeks": [14, 15, 16]}, {"name": "Matthew Golden", "pos": "WR", "nfl_team": "GB", "weekly": {"14": 17.1, "15": 20.8, "16": 19.0}, "ros_total": 56.9, "started_weeks": [14, 15, 16]}, {"name": "Carnell Tate", "pos": "WR", "nfl_team": "TEN", "weekly": {"14": 16.2, "15": 17.2, "16": 17.5}, "ros_total": 50.9, "started_weeks": [14]}, {"name": "CeeDee Lamb", "pos": "WR", "nfl_team": "DAL", "weekly": {"14": null, "15": 19.6, "16": 20.9}, "ros_total": 40.5, "started_weeks": [15, 16]}, {"name": "Stefon Diggs", "pos": "WR", "nfl_team": "WAS", "weekly": {"14": 12.5, "15": 13.0, "16": 12.4}, "ros_total": 37.9, "started_weeks": []}, {"name": "Hunter Henry", "pos": "TE", "nfl_team": "NE", "weekly": {"14": 7.8, "15": 7.7, "16": 8.7}, "ros_total": 24.2, "started_weeks": [14, 15]}, {"name": "Colston Loveland", "pos": "TE", "nfl_team": "CHI", "weekly": {"14": null, "15": null, "16": 10.6}, "ros_total": 10.6, "started_weeks": [16]}]}, "9": {"team": "Nathan", "players": [{"name": "Brock Purdy", "pos": "QB", "nfl_team": "SF", "weekly": {"14": 19.5, "15": 22.2, "16": 20.2}, "ros_total": 61.9, "started_weeks": [14, 15, 16]}, {"name": "Bijan Robinson", "pos": "RB", "nfl_team": "ATL", "weekly": {"14": 23.5, "15": 21.4, "16": 22.2}, "ros_total": 67.1, "started_weeks": [14, 15, 16]}, {"name": "Jonathan Taylor", "pos": "RB", "nfl_team": "IND", "weekly": {"14": 19.9, "15": 21.2, "16": 20.9}, "ros_total": 62.0, "started_weeks": [14, 15, 16]}, {"name": "Bhayshul Tuten", "pos": "RB", "nfl_team": "JAX", "weekly": {"14": 12.8, "15": 15.5, "16": 17.5}, "ros_total": 45.8, "started_weeks": [15, 16]}, {"name": "Kaelon Black", "pos": "RB", "nfl_team": "SF", "weekly": {"14": 5.2, "15": 6.3, "16": 5.3}, "ros_total": 16.8, "started_weeks": []}, {"name": "Zonovan Knight", "pos": "RB", "nfl_team": "ARI", "weekly": {"14": null, "15": 2.5, "16": 2.6}, "ros_total": 5.1, "started_weeks": []}, {"name": "Justin Jefferson", "pos": "WR", "nfl_team": "MIN", "weekly": {"14": 19.1, "15": 19.2, "16": 20.6}, "ros_total": 58.9, "started_weeks": [14, 15, 16]}, {"name": "Mike Evans", "pos": "WR", "nfl_team": "SF", "weekly": {"14": 16.1, "15": 17.3, "16": 16.4}, "ros_total": 49.8, "started_weeks": [14, 15]}, {"name": "Malik Nabers", "pos": "WR", "nfl_team": "NYG", "weekly": {"14": 13.6, "15": 15.2, "16": 17.0}, "ros_total": 45.8, "started_weeks": [14, 16]}, {"name": "Chris Olave", "pos": "WR", "nfl_team": "NO", "weekly": {"14": 13.5, "15": 14.5, "16": 16.7}, "ros_total": 44.7, "started_weeks": []}, {"name": "Omar Cooper Jr.", "pos": "WR", "nfl_team": "NYJ", "weekly": {"14": 9.8, "15": 11.9, "16": 11.3}, "ros_total": 33.0, "started_weeks": []}, {"name": "Chris Godwin Jr.", "pos": "WR", "nfl_team": "TB", "weekly": {"14": 7.2, "15": 7.1, "16": 7.0}, "ros_total": 21.3, "started_weeks": []}, {"name": "Trey McBride", "pos": "TE", "nfl_team": "ARI", "weekly": {"14": null, "15": 16.7, "16": 16.8}, "ros_total": 33.5, "started_weeks": [15, 16]}]}, "14": {"team": "Asher", "players": [{"name": "Jayden Daniels", "pos": "QB", "nfl_team": "WAS", "weekly": {"14": 17.9, "15": 21.1, "16": 18.7}, "ros_total": 57.7, "started_weeks": [14, 15, 16]}, {"name": "Matthew Stafford", "pos": "QB", "nfl_team": "LAR", "weekly": {"14": 13.1, "15": 17.9, "16": 12.4}, "ros_total": 43.4, "started_weeks": []}, {"name": "Jahmyr Gibbs", "pos": "RB", "nfl_team": "DET", "weekly": {"14": 30.6, "15": 27.2, "16": 32.1}, "ros_total": 89.9, "started_weeks": [14, 15, 16]}, {"name": "Aaron Jones Sr.", "pos": "RB", "nfl_team": "MIN", "weekly": {"14": 12.3, "15": 12.1, "16": 11.9}, "ros_total": 36.3, "started_weeks": [14]}, {"name": "Cam Skattebo", "pos": "RB", "nfl_team": "NYG", "weekly": {"14": 9.8, "15": 13.5, "16": 12.8}, "ros_total": 36.1, "started_weeks": [15, 16]}, {"name": "Tyler Allgeier", "pos": "RB", "nfl_team": "ARI", "weekly": {"14": null, "15": 9.8, "16": 10.1}, "ros_total": 19.9, "started_weeks": []}, {"name": "Zay Flowers", "pos": "WR", "nfl_team": "BAL", "weekly": {"14": 17.9, "15": 18.0, "16": 17.7}, "ros_total": 53.6, "started_weeks": [14, 15, 16]}, {"name": "Jameson Williams", "pos": "WR", "nfl_team": "DET", "weekly": {"14": 14.4, "15": 12.8, "16": 13.9}, "ros_total": 41.1, "started_weeks": [14, 15, 16]}, {"name": "Tre Tucker", "pos": "WR", "nfl_team": "LV", "weekly": {"14": 10.4, "15": 9.8, "16": 11.2}, "ros_total": 31.4, "started_weeks": [14]}, {"name": "George Pickens", "pos": "WR", "nfl_team": "DAL", "weekly": {"14": null, "15": 14.9, "16": 15.8}, "ros_total": 30.7, "started_weeks": [15, 16]}, {"name": "Jalen Nailor", "pos": "WR", "nfl_team": "LV", "weekly": {"14": 3.7, "15": 3.3, "16": 3.9}, "ros_total": 10.9, "started_weeks": []}, {"name": "Brenton Strange", "pos": "TE", "nfl_team": "JAX", "weekly": {"14": 9.2, "15": 9.7, "16": 10.8}, "ros_total": 29.7, "started_weeks": [14, 15, 16]}, {"name": "Kyle Pitts Sr.", "pos": "TE", "nfl_team": "ATL", "weekly": {"14": 7.6, "15": 8.7, "16": 8.9}, "ros_total": 25.2, "started_weeks": []}]}, "12": {"team": "Matt", "players": [{"name": "Jalen Milroe", "pos": "QB", "nfl_team": "SEA", "weekly": {"14": null, "15": null, "16": null}, "ros_total": 0, "started_weeks": []}, {"name": "Jonah Coleman", "pos": "RB", "nfl_team": "DEN", "weekly": {"14": 17.2, "15": 18.5, "16": 16.4}, "ros_total": 52.1, "started_weeks": [14, 15, 16]}, {"name": "Quinshon Judkins", "pos": "RB", "nfl_team": "CLE", "weekly": {"14": 14.5, "15": 13.8, "16": 11.7}, "ros_total": 40.0, "started_weeks": [14, 15, 16]}, {"name": "Jacory Croskey-Merritt", "pos": "RB", "nfl_team": "WAS", "weekly": {"14": 11.8, "15": 13.0, "16": 10.8}, "ros_total": 35.6, "started_weeks": [14, 15, 16]}, {"name": "Justice Hill", "pos": "RB", "nfl_team": "BAL", "weekly": {"14": 6.3, "15": 8.5, "16": 8.8}, "ros_total": 23.6, "started_weeks": []}, {"name": "Jonathon Brooks", "pos": "RB", "nfl_team": "CAR", "weekly": {"14": 7.6, "15": 7.6, "16": 6.3}, "ros_total": 21.5, "started_weeks": []}, {"name": "Malachi Fields", "pos": "WR", "nfl_team": "NYG", "weekly": {"14": 8.0, "15": 8.9, "16": 9.9}, "ros_total": 26.8, "started_weeks": [14, 15, 16]}, {"name": "Keenan Allen", "pos": "WR", "nfl_team": "SF", "weekly": {"14": 8.6, "15": 7.8, "16": 7.0}, "ros_total": 23.4, "started_weeks": [14, 15]}, {"name": "Xavier Hutchinson", "pos": "WR", "nfl_team": "HOU", "weekly": {"14": 7.6, "15": 6.0, "16": 6.1}, "ros_total": 19.7, "started_weeks": []}, {"name": "Jerry Jeudy", "pos": "WR", "nfl_team": "CLE", "weekly": {"14": 4.3, "15": 4.4, "16": 5.0}, "ros_total": 13.7, "started_weeks": []}, {"name": "Antonio Williams", "pos": "WR", "nfl_team": "WAS", "weekly": {"14": null, "15": null, "16": 8.7}, "ros_total": 8.7, "started_weeks": [16]}, {"name": "Brock Bowers", "pos": "TE", "nfl_team": "LV", "weekly": {"14": 20.6, "15": 19.4, "16": 23.1}, "ros_total": 63.1, "started_weeks": [14, 15, 16]}, {"name": "Darren Waller", "pos": "TE", "nfl_team": "CAR", "weekly": {"14": 9.1, "15": 9.6, "16": 9.4}, "ros_total": 28.1, "started_weeks": []}]}}};var LATEST_KEY='2026-12-09';var PLAYOFF_TEAMS=0,LAST_PLACE_COL=-1;var _tDir=-1,_tCol=4;
 function heatBg(val,maxVal,rgb){
   if(!val||maxVal<=0)return '';
   var intensity=Math.round((val/maxVal)*0.30*1000)/1000;
@@ -518,14 +575,19 @@ function sortTourn(col){
 }
 
 // ---- Score distribution chart: each team's simulated points for this week ----
-var DIST_COLORS=['#26a06a','#4f8fe0'];   // validated pair (CVD dE 18 on the dark surface)
+var DIST_COLORS=['var(--s1)','var(--s2)'];   // theme tokens; pair validated on both surfaces
 var DIST_IDX=0,DIST_SNAP=null;
 var BIN=5;   // y = share of simulations landing in each 5-point bucket
 
 function npdf(x,m,s){var z=(x-m)/s;return Math.exp(-0.5*z*z)/(s*Math.sqrt(2*Math.PI));}
 function svgEl(tag,attrs){
-  var e=document.createElementNS('http://www.w3.org/2000/svg',tag);
-  for(var k in attrs)e.setAttribute(k,attrs[k]);
+  var e=document.createElementNS('http://www.w3.org/2000/svg',tag),st='';
+  for(var k in attrs){
+    // CSS variables only work through style, not SVG presentation attributes.
+    if((k==='fill'||k==='stroke')&&String(attrs[k]).indexOf('var(')===0)st+=k+':'+attrs[k]+';';
+    else e.setAttribute(k,attrs[k]);
+  }
+  if(st)e.setAttribute('style',st);
   return e;
 }
 
@@ -566,15 +628,15 @@ function drawDist(snap,m){
 
   // Grid + axes (recessive)
   for(var g=0;g<=yMax+1e-9;g+=yStep){
-    svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:'#2c352e','stroke-width':g===0?1.2:0.6}));
-    var tl=svgEl('text',{x:L-8,y:Y(g)+4,'text-anchor':'end','font-size':11,fill:'#7d8590'});tl.textContent=g+'%';svg.appendChild(tl);
+    svg.appendChild(svgEl('line',{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:'var(--border)','stroke-width':g===0?1.2:0.6}));
+    var tl=svgEl('text',{x:L-8,y:Y(g)+4,'text-anchor':'end','font-size':11,fill:'var(--muted)'});tl.textContent=g+'%';svg.appendChild(tl);
   }
   var xStep=(hi-lo)>160?25:20;
   for(var xv=Math.ceil(lo/xStep)*xStep;xv<=hi;xv+=xStep){
-    var xt=svgEl('text',{x:X(xv),y:H-B+18,'text-anchor':'middle','font-size':11,fill:'#7d8590'});xt.textContent=xv;svg.appendChild(xt);
+    var xt=svgEl('text',{x:X(xv),y:H-B+18,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});xt.textContent=xv;svg.appendChild(xt);
   }
-  var xl=svgEl('text',{x:(L+W-R)/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'#7d8590'});xl.textContent='Points scored';svg.appendChild(xl);
-  var yl=svgEl('text',{x:12,y:(T+H-B)/2,'text-anchor':'middle','font-size':11,fill:'#7d8590',transform:'rotate(-90 12 '+((T+H-B)/2)+')'});
+  var xl=svgEl('text',{x:(L+W-R)/2,y:H-6,'text-anchor':'middle','font-size':11,fill:'var(--muted)'});xl.textContent='Points scored';svg.appendChild(xl);
+  var yl=svgEl('text',{x:12,y:(T+H-B)/2,'text-anchor':'middle','font-size':11,fill:'var(--muted)',transform:'rotate(-90 12 '+((T+H-B)/2)+')'});
   yl.textContent='% of simulations';svg.appendChild(yl);
 
   // Curves: translucent fill + 2px line, lower-projected team drawn first.
@@ -589,8 +651,8 @@ function drawDist(snap,m){
   // Direct labels at each peak (text in ink, not series color)
   ser.forEach(function(s){
     var px=X(s.mean),py=Y(npdf(s.mean,s.mean,s.sd)*BIN*100);
-    svg.appendChild(svgEl('circle',{cx:px,cy:py,r:4,fill:s.color,stroke:'#161d19','stroke-width':2}));
-    var t=svgEl('text',{x:px,y:py-9,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#e6edf3'});
+    svg.appendChild(svgEl('circle',{cx:px,cy:py,r:4,fill:s.color,stroke:'var(--surface)','stroke-width':2}));
+    var t=svgEl('text',{x:px,y:py-9,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'var(--text)'});
     t.textContent=s.t.team;svg.appendChild(t);
   });
 
@@ -606,9 +668,9 @@ function drawDist(snap,m){
   });
 
   // Hover: crosshair + tooltip with each team's share at that score
-  var cross=svgEl('line',{y1:T,y2:H-B,stroke:'#7d8590','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
+  var cross=svgEl('line',{y1:T,y2:H-B,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});
   svg.appendChild(cross);
-  var dots=ser.map(function(s){var c=svgEl('circle',{r:4,fill:s.color,stroke:'#161d19','stroke-width':2,visibility:'hidden'});svg.appendChild(c);return c;});
+  var dots=ser.map(function(s){var c=svgEl('circle',{r:4,fill:s.color,stroke:'var(--surface)','stroke-width':2,visibility:'hidden'});svg.appendChild(c);return c;});
   var hit=svgEl('rect',{x:L,y:T,width:W-L-R,height:H-T-B,fill:'transparent'});svg.appendChild(hit);
   var tip=document.getElementById('dist-tip');
   function move(ev){
