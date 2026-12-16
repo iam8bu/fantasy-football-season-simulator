@@ -2,7 +2,7 @@
   "league_name": "David's Yard Restoration PAC",
   "season": "2026",
   "n_sims": 10000,
-  "generated_at": "2026-12-09T14:24:17.085189+00:00",
+  "generated_at": "2026-12-09T14:53:23.439475+00:00",
   "playoff_weeks": [
     14,
     15,
@@ -138,6 +138,7 @@
       "win_pct": 56.9
     }
   ],
+  "live": null,
   "model": {
     "1": {
       "14": [

@@ -1,0 +1,227 @@
+{
+  "league_name": "David's Yard Restoration PAC",
+  "season": "2026",
+  "n_sims": 10000,
+  "generated_at": "2026-12-16T14:46:27.104363+00:00",
+  "playoff_weeks": [
+    14,
+    15,
+    16
+  ],
+  "current_round": 2,
+  "round_name": "Semifinals",
+  "teams": [
+    {
+      "roster_id": 1,
+      "seed": 1,
+      "team": "Isaac",
+      "record": "11-2",
+      "pts": 1637.0,
+      "bye": true,
+      "semis_pct": 100.0,
+      "final_pct": 43.4,
+      "champ_pct": 14.3,
+      "proj_by_week": {
+        "15": 139.5,
+        "16": 136.5
+      }
+    },
+    {
+      "roster_id": 10,
+      "seed": 2,
+      "team": "Brendan",
+      "record": "10-3",
+      "pts": 1396.2,
+      "bye": true,
+      "semis_pct": 100.0,
+      "final_pct": 16.2,
+      "champ_pct": 6.2,
+      "proj_by_week": {
+        "15": 128.0,
+        "16": 133.6
+      }
+    },
+    {
+      "roster_id": 5,
+      "seed": 3,
+      "team": "David",
+      "record": "9-4",
+      "pts": 1626.4,
+      "bye": false,
+      "semis_pct": 100.0,
+      "final_pct": 83.8,
+      "champ_pct": 53.6,
+      "proj_by_week": {
+        "15": 158.3,
+        "16": 153.5
+      }
+    },
+    {
+      "roster_id": 9,
+      "seed": 4,
+      "team": "Nathan",
+      "record": "9-4",
+      "pts": 1562.3,
+      "bye": false,
+      "semis_pct": 100.0,
+      "final_pct": 56.6,
+      "champ_pct": 25.8,
+      "proj_by_week": {
+        "15": 144.7,
+        "16": 147.0
+      }
+    },
+    {
+      "roster_id": 14,
+      "seed": 5,
+      "team": "Asher",
+      "record": "8-5",
+      "pts": 1535.8,
+      "bye": false,
+      "semis_pct": 0.0,
+      "final_pct": 0.0,
+      "champ_pct": 0.0,
+      "proj_by_week": {
+        "15": 129.3,
+        "16": 131.6
+      }
+    },
+    {
+      "roster_id": 12,
+      "seed": 6,
+      "team": "Matt",
+      "record": "8-5",
+      "pts": 1285.3,
+      "bye": false,
+      "semis_pct": 0.0,
+      "final_pct": 0.0,
+      "champ_pct": 0.0,
+      "proj_by_week": {
+        "15": 104.6,
+        "16": 106.4
+      }
+    }
+  ],
+  "matchups": [
+    {
+      "round": 2,
+      "week": 15,
+      "teams": [
+        1,
+        9
+      ],
+      "winner": null,
+      "proj": [
+        139.5,
+        144.7
+      ],
+      "win_pct": 43.3
+    },
+    {
+      "round": 2,
+      "week": 15,
+      "teams": [
+        10,
+        5
+      ],
+      "winner": null,
+      "proj": [
+        128.0,
+        158.3
+      ],
+      "win_pct": 16.3
+    }
+  ],
+  "live": null,
+  "model": {
+    "1": {
+      "15": [
+        139.54,
+        20.64
+      ],
+      "16": [
+        136.52,
+        20.67
+      ]
+    },
+    "10": {
+      "15": [
+        128.0,
+        20.35
+      ],
+      "16": [
+        133.59,
+        20.21
+      ]
+    },
+    "5": {
+      "15": [
+        158.32,
+        23.22
+      ],
+      "16": [
+        153.53,
+        23.15
+      ]
+    },
+    "9": {
+      "15": [
+        144.72,
+        22.96
+      ],
+      "16": [
+        147.0,
+        22.45
+      ]
+    },
+    "14": {
+      "15": [
+        129.25,
+        26.76
+      ],
+      "16": [
+        131.63,
+        26.76
+      ]
+    },
+    "12": {
+      "15": [
+        104.55,
+        28.18
+      ],
+      "16": [
+        106.41,
+        27.85
+      ]
+    }
+  },
+  "bracket": {
+    "r1": [
+      [
+        9,
+        14,
+        9
+      ],
+      [
+        12,
+        5,
+        5
+      ]
+    ],
+    "r2": [
+      [
+        1,
+        9,
+        null
+      ],
+      [
+        10,
+        5,
+        null
+      ]
+    ],
+    "final": null
+  },
+  "date": "2026-12-16",
+  "label": "Before Semifinals"
+}

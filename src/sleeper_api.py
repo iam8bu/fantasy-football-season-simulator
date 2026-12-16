@@ -113,3 +113,12 @@ def get_projections(season: str, week: int):
     """
     fn = lambda: _get(f"https://api.sleeper.app/projections/nfl/{season}/{week}?season_type=regular")
     return _cached(DATA_DIR / f"projections_{season}_wk{week}.json", fn, max_age_seconds=6 * 3600)
+
+
+def get_nfl_schedule(season: str):
+    """Every NFL game of the season with its live status ('pre_game', 'complete', or
+    an in-progress value). Undocumented endpoint -- not under /v1/. Used to tell
+    which fantasy starters' games are already final during a playoff week.
+    """
+    fn = lambda: _get(f"https://api.sleeper.app/schedule/nfl/regular/{season}")
+    return _cached(DATA_DIR / f"nfl_schedule_{season}.json", fn, max_age_seconds=0)

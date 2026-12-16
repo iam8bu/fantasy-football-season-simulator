@@ -307,7 +307,8 @@ function drawDist(snap,m){
   svg.setAttribute('viewBox','0 0 '+W+' '+H);
   var ser=m.teams.map(function(rid,i){
     var mv=snap.model[rid][m.week];
-    return {rid:rid,t:teamOf(snap,rid),mean:mv[0],sd:mv[1],color:DIST_COLORS[i]};
+    // floor keeps a near-final team's curve drawable (a spike, not a zero-width line)
+    return {rid:rid,t:teamOf(snap,rid),mean:mv[0],sd:Math.max(mv[1],1.5),color:DIST_COLORS[i]};
   });
   var lo=Math.max(0,Math.floor(Math.min(ser[0].mean-3.3*ser[0].sd,ser[1].mean-3.3*ser[1].sd)/10)*10);
   var hi=Math.ceil(Math.max(ser[0].mean+3.3*ser[0].sd,ser[1].mean+3.3*ser[1].sd)/10)*10;
@@ -419,6 +420,12 @@ function renderBracket(snap,live){
     var sd=document.createElement('span');sd.className='sd';sd.textContent=T.seed;
     var nm=document.createElement('span');nm.className='nm';nm.textContent=T.team;
     left.appendChild(sd);left.appendChild(nm);
+    var lv=snap.live&&snap.live.week===week&&snap.live.teams[String(rid)];
+    if(lv&&!settled){
+      var ls=document.createElement('span');ls.className='pj';
+      ls.textContent=lv.scored.toFixed(1)+(lv.left?' \u00b7 '+lv.left+' to play':' \u00b7 done');
+      left.appendChild(ls);
+    }
     var pc=document.createElement('span');pc.className='pc';
     if(settled)pc.textContent=d===rid?'W':'L';
     else if(d!=null)pc.textContent=d===rid?'\\u2713':'';
@@ -473,6 +480,9 @@ def archive_snapshot(data: dict) -> tuple:
     snap = {k: v for k, v in data.items() if k != "roster_detail"}
     snap["date"] = key
     snap["label"] = SNAPSHOT_LABELS.get(data["current_round"], data["round_name"])
+    lv = data.get("live")
+    if lv:   # mid-week run, e.g. after TNF
+        snap["label"] = f"{data['round_name']} \u2014 {lv['games_final']}/{lv['games_total']} games final"
     with open(snap_dir / f"{key}.json", "w") as f:
         json.dump(snap, f, indent=2)
     snaps = {}

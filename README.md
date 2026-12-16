@@ -64,6 +64,14 @@ locked in and only the rest are simulated (6-team format, top-2 byes, reseeded s
 Team projections come from the same engine as the regular season, and calibration also
 counts playoff weeks already played.
 
+**Mid-week updates** (e.g. after Thursday night): rerun the same two commands. Once any NFL
+game of the current week has kicked off, each playoff team's projection for that week becomes
+points already scored by starters whose games are final, plus the best available lineup from
+players who haven't played yet (same optimal-lineup logic as pre-week, since managers can still
+swap them in). Volatility shrinks to just the players left to play. Game status comes from
+Sleeper's NFL schedule; starters in a game that's still in progress get a rough estimate, so it's
+most accurate between game windows. The bracket shows each team's points so far and players left.
+
 The bracket on the page is interactive: click a team to pick it to win a game and every
 team's round odds recompute in the browser (exact enumeration of the remaining bracket paths
 using the same per-week projections), with the change from the baseline shown beside each number.
